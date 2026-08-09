@@ -166,7 +166,7 @@ After checkout, the user receives:
 The Cart & Checkout microfrontend follows the team's shared design system defined in:
 
 ```text
-Shared_Design_System.md
+Shared_Design_System.docx
 ```
 
 The design system provides the visual foundation for all Leafora microfrontends.
