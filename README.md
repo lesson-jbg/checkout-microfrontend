@@ -1,131 +1,447 @@
-# Leafora — Cart & Checkout Component
+# 🌿 Leafora — Cart & Checkout Microfrontend
 
-Cart, shipping/address, mocked payment, and order confirmation for the
-Leafora plants & gardening store, built in React + MUI and styled from
-`Shared_Design_System.md` so it matches whatever the rest of the team
-(e.g. Catalog & Discovery) ships.
+> **Component-Based Software Engineering Course Project**
 
-## Structure
+Leafora is a plant and gardening e-commerce application developed using a **microfrontend architecture**. The application is divided into three independently developed and deployed frontend components, with each team member responsible for one business domain.
 
+This repository contains the **Cart & Checkout microfrontend**, responsible for managing the shopping cart, shipping information, payment selection, and order confirmation flow.
+
+## 🔗 Live Demo
+
+**Cart & Checkout:**  
+https://checkout-microfrontend.vercel.app/
+
+---
+
+## 📋 Project Overview
+
+Leafora is structured around three independent microfrontends:
+
+| Microfrontend | Responsibility |
+|---|---|
+| 🌱 **Catalog & Discovery** | Product browsing, search, and discovery |
+| 🛒 **Cart & Checkout** | Cart management, shipping, payment, and order confirmation |
+| 👤 **Account & Orders** | User account and order management |
+
+Each microfrontend is:
+
+- Developed in a separate repository
+- Independently deployable
+- Owned by a different team member
+- Integrated into a shared **Leafora Shell** application
+
+### My Responsibility
+
+I developed the **Cart & Checkout** microfrontend.
+
+It includes:
+
+- Shopping cart and line-item management
+- Quantity controls
+- Subtotal calculation
+- Shipping address collection
+- Shipping method selection
+- Mock payment selection and validation
+- Order confirmation
+- Order number generation
+- Navigation communication with the shell
+
+---
+
+# 🏗️ Architecture
+
+Leafora follows a **microfrontend architecture** where each business domain can be developed, deployed, and maintained independently.
+
+```text
+                    ┌──────────────────────────┐
+                    │      Leafora Shell        │
+                    │   Shared Host Application │
+                    └────────────┬─────────────┘
+                                 │
+              ┌──────────────────┼──────────────────┐
+              │                  │                  │
+              ▼                  ▼                  ▼
+      ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+      │   Catalog    │   │ Cart &       │   │   Account &   │
+      │ & Discovery  │   │ Checkout     │   │    Orders     │
+      └──────────────┘   └──────────────┘   └──────────────┘
 ```
-src/
-  theme.js                    MUI theme built from the shared design tokens
-  data/mockData.js            Placeholder cart/shipping/payment data
-  components/
-    Cart.jsx                  Step 1 — line items, qty controls, subtotal
-    ShippingAddressStep.jsx   Step 2 — address form + shipping method
-    PaymentStep.jsx           Step 3 — mocked card/PayPal/COD payment
-    OrderConfirmation.jsx     Step 4 — order summary + order number
-    CheckoutFlow.jsx          Stepper that owns the 4-step state machine
-  App.jsx / main.jsx           Standalone dev app (for building/demoing)
-  webcomponent.jsx             Wraps CheckoutFlow as <leafora-checkout>
+
+The group's current shell integration uses **iframe composition**.
+
+The shell loads each independently deployed microfrontend inside an `<iframe>` and communicates with the embedded application using the browser's `postMessage` API.
+
+---
+
+# 🔌 Shell Integration
+
+The current integration mechanism is:
+
+**iframe + `window.postMessage()`**
+
+The shell loads the deployed Cart & Checkout application inside an iframe and listens for messages.
+This approach allows the independently deployed microfrontends to communicate with the shared shell without requiring them to share the same JavaScript runtime.
+
+---
+
+
+
+# 🛒 Cart & Checkout Flow
+
+The checkout experience is implemented as a four-step flow using the **Material UI Stepper**.
+
+```text
+┌──────────┐
+│   Cart   │
+└────┬─────┘
+     │
+     ▼
+┌──────────────────┐
+│ Shipping Address │
+└────┬─────────────┘
+     │
+     ▼
+┌──────────────────┐
+│     Payment      │
+└────┬─────────────┘
+     │
+     ▼
+┌──────────────────┐
+│     Confirm      │
+└──────────────────┘
 ```
 
-`CheckoutFlow` is the actual component boundary — it's the one thing a
-host app needs to mount. Everything under `components/` is a private
-implementation detail it composes internally.
+### 1. Cart
 
-## Running it locally
+Users can:
+
+- View cart items
+- Increase or decrease quantities
+- Remove items
+- View item prices
+- View the subtotal
+
+### 2. Shipping Address
+
+Users provide:
+
+- Full name
+- Address
+- City
+- Postal code
+- Contact information
+
+They can also select a shipping method.
+
+### 3. Payment
+
+The payment step supports multiple mocked payment methods:
+
+- 💳 Card
+- 🅿️ PayPal
+- 💵 Cash on Delivery
+
+The implementation includes:
+
+- Fake validation
+- Simulated processing delay
+- Payment-method selection
+
+**No real payment is processed.**
+
+### 4. Order Confirmation
+
+After checkout, the user receives:
+
+- Order confirmation
+- Order summary
+- Generated order number
+- Purchased items
+- Shipping information
+
+---
+
+# 🎨 Design System
+
+The Cart & Checkout microfrontend follows the team's shared design system defined in:
+
+```text
+Shared_Design_System.md
+```
+
+The design system provides the visual foundation for all Leafora microfrontends.
+
+### Design Tokens
+
+The implementation follows the shared:
+
+- Deep green / cream / terracotta color palette
+- Inter typography
+- Rounded cards
+- Pill-shaped buttons and chips
+- Shared spacing
+- Shared typography scale
+- Shared corner radii
+
+The MUI theme is centralized in:
+
+```text
+theme.js
+```
+
+This theme converts the shared design tokens into Material UI theme values.
+
+### Design Principle
+
+The component avoids scattering styling decisions throughout the application.
+
+Instead, the shared design tokens are represented through the MUI theme so that the component remains visually consistent with the other Leafora microfrontends.
+
+> **Design-system compliance:** Colors, corner radii, typography, and component shapes are derived from the shared design system rather than being independently chosen for this microfrontend.
+
+---
+
+# 📁 Project Structure
+
+```text
+.
+├── components/
+│   ├── Cart.jsx
+│   ├── ShippingAddressStep.jsx
+│   ├── PaymentStep.jsx
+│   ├── OrderConfirmation.jsx
+│   └── CheckoutFlow.jsx
+│
+├── theme.js
+├── webcomponent.jsx
+├── package.json
+├── vite.config.js
+├── Shared_Design_System.md
+└── README.md
+```
+
+### Component Responsibilities
+
+#### `theme.js`
+
+Defines the Material UI theme based on the shared Leafora design tokens.
+
+#### `components/Cart.jsx`
+
+Responsible for:
+
+- Cart line items
+- Quantity controls
+- Item removal
+- Subtotal calculation
+
+#### `components/ShippingAddressStep.jsx`
+
+Handles:
+
+- Shipping address form
+- Shipping information
+- Shipping method selection
+
+#### `components/PaymentStep.jsx`
+
+Provides the mocked payment interface.
+
+Supports:
+
+- Card
+- PayPal
+- Cash on Delivery
+- Fake validation
+- Simulated payment processing
+
+#### `components/OrderConfirmation.jsx`
+
+Displays the completed order, including:
+
+- Order summary
+- Order number
+- Purchased products
+
+#### `components/CheckoutFlow.jsx`
+
+Controls the overall checkout experience using the Material UI `Stepper`.
+
+It owns the state for the four-step checkout flow and coordinates the individual steps.
+
+#### `webcomponent.jsx`
+
+Provides the Web Component wrapper using:
+
+```text
+react-to-webcomponent
+```
+
+This allows the React application to be packaged as a custom element when using the Web Components integration approach.
+
+---
+
+# 🧰 Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| **React 18** | UI development |
+| **Vite** | Development server and build tooling |
+| **Material UI (MUI)** | UI components and styling |
+| **JavaScript / JSX** | Application development |
+| **react-to-webcomponent** | Web Component wrapper |
+| **Vercel** | Deployment |
+| **iframe + postMessage** | Shell integration |
+
+---
+
+# 🚀 Getting Started
+
+## Prerequisites
+
+Make sure you have installed:
+
+- Node.js
+- npm
+
+## Installation
+
+Clone the repository and install dependencies:
 
 ```bash
 npm install
-npm run dev        # standalone app at http://localhost:5173
 ```
 
-## Wiring the four steps together
+## Run Locally
 
-`CheckoutFlow.jsx` holds the state (`items`, `address`, `order`,
-`activeStep`) and passes each step only the props and callbacks it needs
-— no step reaches into another step's state directly. That's the seam
-you'd cut along if a teammate wanted to swap in a different Payment
-step, or if this needed to become four separate components later.
+Start the Vite development server:
 
-- **Cart → Shipping**: `onContinue` fires once the cart isn't empty.
-- **Shipping → Payment**: address form validates required fields before
-  advancing.
-- **Payment → Confirmation**: `PaymentStep` calls `fakeAuthorize()` (a
-  timeout standing in for a real gateway call), then `onPlaceOrder`
-  builds the order object and moves to step 4.
-- **Confirmation → Cart**: "Continue shopping" resets everything.
-
-## What this component does
-
-Cart, shipping/address, mocked payment, and order confirmation for a
-plants & gardening store checkout flow — the "Cart & Checkout" role in
-the group's 3-way microfrontend split (Catalog & Discovery / Cart &
-Checkout / Account & Orders).
-
-## Exposed events
-
-This component doesn't share a JS runtime with Catalog & Discovery or
-Account & Orders — each is deployed and mounted independently — so it
-talks to the rest of the app through `window` CustomEvents instead of
-props, importable from `src/components/CheckoutFlow.jsx` as `EVENTS`:
-
-| Event | Direction | Detail payload | Purpose |
-|---|---|---|---|
-| `leafora:add-to-cart` | **Listens** | `{ id, name, variant, price, qty?, image }` | Catalog & Discovery (or the shell relaying it) dispatches this whenever a shopper adds an item; this component merges it into the cart, bumping quantity if the `id` already exists. |
-| `leafora:order-placed` | **Emits** | `{ orderId, items, address, subtotal, placedAt }` | Fired once payment is "authorized." Account & Orders should listen for this on `window` to append the order to that shopper's order history. |
-
-There's also the one-time `initialItems` prop/attribute (see below) for
-a shell that wants to pre-seed the cart at load — that's separate from
-the ongoing event-based hand-off above.
-
-## Live deployment
-
-Build the web-component bundle (`npm run build:webcomponent`) and host
-`dist-webcomponent/leafora-checkout.js` as a static file (Vercel,
-Netlify, or GitHub Pages all work — it's a single JS file, no server
-needed). The shell then loads it with:
-
-```html
-<script type="module" src="https://<your-deployed-url>/leafora-checkout.js"></script>
-<leafora-checkout></leafora-checkout>
+```bash
+npm run dev
 ```
 
-This repo should be its own separate repo (not shared with your
-teammates' Catalog & Discovery / Account & Orders code) — the group's
-shell repo is what wires all three deployed URLs together.
+The application will be available at the local development URL shown by Vite.
 
-## Integrating with other teams' components
+## Build
 
-This component ships two ways, matching the two integration styles from
-the course resources:
+To build both the demo application and the embeddable component bundle:
 
-1. **As a React module** — import `CheckoutFlow` directly if the host
-   shell is also React and can share your MUI theme/dependencies.
-2. **As a Web Component** (`npm run build:webcomponent`) — bundles
-   `webcomponent.jsx` (via `react-to-webcomponent`) into a single
-   `leafora-checkout.js` that defines `<leafora-checkout>`. Any shell —
-   React, Vue, plain HTML — can drop it in with one `<script type="module">`
-   tag, no shared build config or React version required. This is the
-   right call here because Cart & Checkout is self-contained (owns its
-   own state, one mount point, no need to share a live runtime with
-   other components). If the app instead needed several components to
-   share live state or a JS runtime, Module Federation would fit better;
-   if the whole app were composed as routed micro-frontends, single-spa
-   would be the natural choice — worth mentioning in your write-up as
-   the alternatives you considered and why you didn't need them.
+```bash
+npm run build:all
+```
 
-Pass real cart data in from the Catalog component via the `initialItems`
-prop (React) or the `initialItems` attribute/property (web component),
-instead of the bundled mock data in `data/mockData.js`.
+The resulting files are generated into a single:
 
-## Design system compliance
+```text
+dist/
+```
 
-Every visual choice traces back to `Shared_Design_System.md`:
-buttons/chips are pill-shaped, cards use 20px rounded corners with a
-soft shadow and low-opacity border, text fields are outlined with 12px
-(rounded-lg) corners, colors and type scale are lifted directly into
-`theme.js`. If the design system changes, this component only needs
-`theme.js` touched — none of the step components hardcode a color or
-font.
+directory.
 
-## What's mocked vs. real
+This build configuration supports deploying the application as the independently hosted Cart & Checkout microfrontend.
 
-- **Payment is fully mocked** — no gateway, no real charge. `PaymentStep`
-  validates input shape and simulates a short delay before "authorizing."
-- **Cart data** defaults to `mockData.js`; replace with real catalog
-  data via `initialItems`.
-- **Order IDs** are generated client-side (`Math.random`) — a real
-  backend would issue these.
+---
+
+# ☁️ Deployment
+
+The Cart & Checkout microfrontend is deployed independently using **Vercel**.
+
+### Production URL
+
+https://checkout-microfrontend.vercel.app/
+
+Because the component is independently deployed, changes to Cart & Checkout can be released without requiring the other microfrontends to be rebuilt or redeployed.
+
+This demonstrates one of the key benefits of the microfrontend architecture:
+
+> **Independent development and deployment of business domains.**
+
+---
+
+# 🧪 Current Mocked Functionality
+
+This project is currently a frontend course project, so several backend-dependent features are intentionally mocked.
+
+### Payment
+
+Payment processing is simulated.
+
+- No real payment gateway
+- No real transaction
+- No actual money is charged
+- Validation is client-side
+- A simulated delay represents payment processing
+
+### Order ID
+
+Order numbers are generated on the client side.
+
+They are:
+
+- Randomly generated
+- Not issued by a backend
+- Not persisted in a database
+
+### Cart Data
+
+The cart currently uses a small hardcoded plant catalog as its initial data source.
+
+It will eventually be connected to the real Catalog & Discovery microfrontend.
+
+---
+
+
+
+# 👩‍💻 Role & Contribution
+
+**Cart & Checkout Microfrontend**
+
+My contribution focused on designing and implementing the complete checkout experience, including:
+
+- Cart interface
+- Cart quantity management
+- Subtotal calculation
+- Shipping address form
+- Shipping method selection
+- Mock payment flow
+- Payment validation
+- Simulated payment processing
+- Order confirmation
+- Client-side order number generation
+- MUI theme implementation
+- Shared design-system compliance
+- Microfrontend packaging
+- Independent Vercel deployment
+- Shell navigation messaging
+- Identifying and documenting the `CustomEvent` → `postMessage` integration gap
+
+---
+
+# 📌 Project Status
+
+| Area | Status |
+|---|---|
+| Cart UI | ✅ Complete |
+| Quantity controls | ✅ Complete |
+| Subtotal calculation | ✅ Complete |
+| Shipping form | ✅ Complete |
+| Shipping method | ✅ Complete |
+| Mock payment | ✅ Complete |
+| Order confirmation | ✅ Complete |
+| Shared design system | ✅ Implemented |
+| Independent deployment | ✅ Complete |
+| Shell navigation messaging | ✅ Implemented |
+| `add-to-cart` shell event | ⚠️ Needs `postMessage` |
+| `order-placed` shell event | ⚠️ Needs `postMessage` |
+| Real catalog integration | 🔄 Future work |
+| Backend integration | 🔄 Future work |
+| Real payment gateway | 🔄 Future work |
+
+---
+
+## 🌿 Leafora
+
+**Leafora** — making plant shopping simple, modular, and scalable.
+
+**Cart & Checkout Microfrontend**  
+Component-Based Software Engineering Course Project
